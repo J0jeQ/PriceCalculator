@@ -4,6 +4,12 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    mail.pricing:
+        currency: 'PLN'
+        base_rates:
+            letter: 6.00
+            parcel: 10.00
+        weight_surcharge_per_gram: 0.02
 
 services:
     # default configuration for services in *this* file
@@ -15,6 +21,14 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+
+    App\Service\PriceCalculator:
+        arguments:
+            $pricingConfig: '%mail.pricing%'
+
+    App\Service\PlanPolicy\:
+        resource: '../src/Service/PlanPolicy/*'
+        tags: ['app.plan_policy']
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
